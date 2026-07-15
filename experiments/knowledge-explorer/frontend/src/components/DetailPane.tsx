@@ -245,7 +245,7 @@ export function DetailPane({
           const info = clusterBlockId ? clusters[clusterBlockId] : null;
           if (!info?.temporal) return null;
           const { first_block, last_block, return_events, monthly_counts } = info.temporal;
-          const monthCount = Object.keys(monthly_counts).length;
+          const monthCount = Object.keys(monthly_counts ?? {}).length;
           return (
             <div style={{ padding: '16px 20px', borderBottom: `1px solid ${colors.border}` }}>
               <div style={{
