@@ -47,10 +47,16 @@ remote = [
     "cryptography>=42",
     "httpx>=0.27",
 ]
+clustering = [
+    "faiss-cpu>=1.7",
+    "hdbscan>=0.8.33",
+]
 all = [
     "sentence-transformers>=3.0",
     "openai>=1.0",
     "httpx>=0.27",
+    "faiss-cpu>=1.7",
+    "hdbscan>=0.8.33",
 ]
 dev = [
     "pytest>=8.0",
