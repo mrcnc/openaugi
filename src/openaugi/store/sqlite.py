@@ -169,19 +169,32 @@ class SQLiteStore:
         c.executescript(_FTS_TRIGGERS)
         c.executescript(_META_DDL)
         c.executescript(_RECAPS_DDL)
+        self._apply_migrations(c)
         for idx_sql in _INDEXES:
             c.execute(idx_sql)
-        self._apply_migrations(c)
         c.commit()
 
     def _apply_migrations(self, c: sqlite3.Connection) -> None:
         """Apply additive schema migrations that are safe to re-run."""
-        # content_only_embedding: stores block content embedded without the title
-        # prefix. Used for clustering experiments — see docs/plans/embedding-strategy.md.
-        cols = {row[1] for row in c.execute("PRAGMA table_info(blocks)").fetchall()}
-        if "content_only_embedding" not in cols:
-            c.execute("ALTER TABLE blocks ADD COLUMN content_only_embedding BLOB")
-            logger.info("Migration: added content_only_embedding column to blocks")
+        blocks_cols = {row[1] for row in c.execute("PRAGMA table_info(blocks)").fetchall()}
+        for col, sql in [
+            ("occurred_at",            "ALTER TABLE blocks ADD COLUMN occurred_at TEXT"),
+            ("block_time",             "ALTER TABLE blocks ADD COLUMN block_time TEXT"),
+            ("content_hash",           "ALTER TABLE blocks ADD COLUMN content_hash TEXT"),
+            ("ingested_at",            "ALTER TABLE blocks ADD COLUMN ingested_at TEXT"),
+            ("content_only_embedding", "ALTER TABLE blocks ADD COLUMN content_only_embedding BLOB"),
+        ]:
+            if col not in blocks_cols:
+                c.execute(sql)
+                logger.info(f"Migration: added {col} column to blocks")
+
+        links_cols = {row[1] for row in c.execute("PRAGMA table_info(links)").fetchall()}
+        for col, sql in [
+            ("ingested_at", "ALTER TABLE links ADD COLUMN ingested_at TEXT"),
+        ]:
+            if col not in links_cols:
+                c.execute(sql)
+                logger.info(f"Migration: added {col} column to links")
 
     # ── Block CRUD ─────────────────────────────────────────────────
 
